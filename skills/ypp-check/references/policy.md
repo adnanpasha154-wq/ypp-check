@@ -1,0 +1,71 @@
+# YouTube channel monetization policy: what the check is based on
+
+Read on 6 Dec 2026. Policies change: open the live pages before quoting them, and quote the date you read them.
+
+- Channel monetization policies: https://support.google.com/youtube/answer/1311392
+- Disclosing altered or synthetic (AI) content: https://support.google.com/youtube/answer/14328491
+- YouTube Partner Program overview and eligibility: https://support.google.com/youtube/answer/72851
+- YouTube Blog, 10 Aug 2026, YPP changes from 1 Feb 2027: https://blog.youtube/ (search "changes to the YouTube Partner Program")
+
+## 1. Reviewers check monetizing channels too
+The policy page says reviewers "regularly check to see whether monetizing channels follow these policies". Getting into YPP is not the end of the review.
+
+## 2. Where reviewers look (YouTube's published list)
+"Since they can't check every video, our reviewers may focus on your channel's:"
+1. Main theme
+2. Most viewed videos
+3. Newest videos
+4. Biggest proportion of watch time
+5. Video metadata (titles, thumbnails, descriptions)
+6. Channel's "About" section
+
+They may also check other parts of the channel.
+
+## 3. Inauthentic content (three areas)
+
+### 3a. Generic or repetitive
+This covers content "that looks like it's made with a template, or that may feel repetitive to viewers after watching several videos in a row from the same channel".
+
+Not allowed (paraphrased from YouTube's list):
+- Similar content with low educational value, commentary or narrative, or minimal variation across videos.
+- Characters put in the same situation again and again with the same outcome.
+- Image slideshows, templated storylines, or scrolling text with little narrative.
+- AI-generated content made with generic templates that gives the impression of mass production, without the creator's own insight.
+
+Allowed:
+- The same intro and outro, when the bulk of each video is different.
+- A series with the same characters, when each video has a distinct storyline, focus or concept.
+
+### 3b. Reused content
+Repurposing content from YouTube or elsewhere without significant original commentary, substantive modification, or educational or entertainment value.
+- "applies to your channel as a whole … monetization may be removed from your entire channel."
+- It applies even with the original creator's permission. It is separate from copyright.
+
+Allowed (examples):
+- Commentary or reaction where you add a storyline or commentary.
+- Content where the creator is visible, or explains what they added.
+- Substantive editing that is unique to the channel.
+
+### 3c. Unsatisfying or off-putting content
+Content relying on emotionally manipulative formulas, mimicking existing formats until videos feel interchangeable, or designed only to shock. Repeated disturbing themes without a narrative are included, and so are stitched-together unrelated AI clips.
+
+AI itself is allowed. "If you use automated tools or templates to help create your content, the final product must still demonstrate your creative vision." Allowed example: "using AI to visualize a unique character and narrative you invented".
+
+## 4. AI personas on sensitive topics
+Channels using AI-generated personas that present themselves as a human expert giving advice on health, legal issues, finances or politics are not allowed to monetize.
+
+## 5. AI disclosure ("AI use" in YouTube Studio)
+- Disclosure is required for realistic altered or synthetic content: a real person saying or doing something they didn't, altered footage of a real event or place, or a realistic scene that didn't happen.
+- It is not required for clearly unrealistic or animated content, for minor edits, or for production help (AI-written script, outline, title or thumbnail ideas).
+- "Disclosing AI content alone won't limit a video's audience or impact its eligibility to earn money."
+- Creators who consistently don't disclose may get a label applied, or penalties including suspension from YPP.
+
+## 6. Enforcement
+"Violation of our YouTube channel monetization policies may result in monetization being suspended or permanently disabled on all or any of your accounts."
+
+For appeal and reapply steps, read the live page "Monetization is disabled for my channel" (linked from the policy page). Do not quote day counts from memory.
+
+## 7. Entry thresholds (for creators still applying)
+- Today: 1,000 subscribers plus either 4,000 public watch hours in 12 months or 10M Shorts views in 90 days.
+- A rejected application can be appealed within 21 days, or you can reapply after 30 days (90 days after a repeat rejection).
+- From 1 Feb 2027, new applicants need 8,000 hours or 20M Shorts views (YouTube Blog, 10 Aug 2026). The change does not affect creators already in YPP.
