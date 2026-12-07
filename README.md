@@ -34,7 +34,7 @@ Claude then looks at your thumbnails, reads the evidence against YouTube's publi
 
 ## Install
 Requirements:
-- [Claude Code](https://claude.com/claude-code)
+- [Claude Code](https://claude.com/claude-code) (needs a paid Claude plan, Pro or higher, or an API key; the skill itself is free and open source)
 - Python 3.9+
 - `pip install yt-dlp`
 
