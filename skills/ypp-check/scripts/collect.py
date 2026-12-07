@@ -16,6 +16,7 @@ import io
 import json
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -33,9 +34,9 @@ SENSITIVE = {
 # Text tells. Each is a reason to LOOK at the video, never a verdict on its own.
 TELLS = {
     "credits_or_permission": r"(credits? ?(to|:)|footage (from|by|:)|clips? (from|by|used)|used with permission|courtesy of|all rights (go|belong|reserved to)|no copyright infringement|copyright disclaimer|fair use|section 107)",
-    "compilation_or_recap": r"\b(compilation|best moments|funniest moments|full movie|movie explained|recap|in \d+ minutes)\b",
+    "compilation_or_recap": r"\b(compilation|best moments|funniest moments|full movie|movie explained|recap)\b",
     "dubbed_or_translated": r"\b(dubbed|hindi dub|translated|subtitled version)\b",
-    "shock_or_distress": r"\b(you won'?t believe|shocking|horrifying|disturbing|heartbreaking|gone wrong|tragic|r\.i\.p|abandoned|starving|begging for|in danger|died|dies)\b",
+    "shock_or_distress": r"\b(you won'?t believe|shocking|horrifying|disturbing|heartbreaking|gone wrong|r\.i\.p|starving|begging for|in danger)\b",
     "kids_audience": r"\b(nursery|rhymes?|for kids|kids songs?|toddlers?|baby songs?|bedtime stor(y|ies)|bal geet|cartoon for kids|children'?s stor(y|ies))\b",
 }
 URL_RE = re.compile(r"https?://[^\s)>\]\"']+")
@@ -97,7 +98,7 @@ def opening_words(vid, workdir, n=25):
 def shape(title):
     t = title.lower()
     t = re.sub(r"\d+", "#", t)
-    t = re.sub(r"[^\w#\s]", " ", t)
+    t = re.sub(r"[^\w#\sऀ-ॿ]", " ", t)  # keep Devanagari marks (matras)
     return " ".join(t.split())
 
 
@@ -125,7 +126,10 @@ def dhash(jpg_bytes, center_9x16=False):
         from PIL import Image
     except ImportError:
         return None
-    im = Image.open(io.BytesIO(jpg_bytes)).convert("L")
+    try:
+        im = Image.open(io.BytesIO(jpg_bytes)).convert("L")
+    except Exception:  # not an image (error page, truncated download)
+        return None
     if center_9x16:
         w, h = im.size
         cw = h * 9 // 16
@@ -146,6 +150,14 @@ def fetch(url, timeout=20):
         return b""
 
 
+def ffmpeg(args):
+    """Run ffmpeg without reading stdin; give up after 120 s. Returns stdout bytes ('' on failure)."""
+    try:
+        return subprocess.run(["ffmpeg", "-nostdin", "-v", "error"] + args, capture_output=True, timeout=120).stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return b""
+
+
 def opening_sheet(vid, out_dir, seconds=60):
     """Save a 6x2 contact sheet spread over the first `seconds` and return
     (sheet path, share of 1-fps steps where the picture barely changes). Needs ffmpeg."""
@@ -155,13 +167,11 @@ def opening_sheet(vid, out_dir, seconds=60):
            "-o", clip, "--force-overwrites", f"https://www.youtube.com/watch?v={vid}"], timeout=300)
     if not os.path.exists(clip):
         return None, None
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", clip, "-vf", "fps=1,scale=32:18,format=gray", "-f", "rawvideo", "-"],
-                         capture_output=True).stdout
+    raw = ffmpeg(["-i", clip, "-vf", "fps=1,scale=32:18,format=gray", "-f", "rawvideo", "-"])
     frames = [raw[i:i + 576] for i in range(0, len(raw) - 575, 576)]
     sheet = os.path.join(out_dir, f"{vid}.jpg")
     every = max(1, len(frames)) / 12  # 12 frames spread over whatever length was downloaded
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", clip, "-vf", f"fps=1/{every:.3f},scale=-2:180,tile=6x2",
-                    "-frames:v", "1", sheet], capture_output=True)
+    ffmpeg(["-y", "-i", clip, "-vf", f"fps=1/{every:.3f},scale=-2:180,tile=6x2", "-frames:v", "1", sheet])
     os.remove(clip)
     steps = [sum(abs(x - y) for x, y in zip(f1, f2)) / 576 for f1, f2 in zip(frames, frames[1:])]
     still = round(sum(1 for d in steps if d < 2) / len(steps), 2) if steps else None
@@ -197,6 +207,10 @@ def main():
     ap.add_argument("--no-captions", action="store_true")
     ap.add_argument("--visual", action="store_true", help="contact sheet of each sampled video's first 60 s (needs ffmpeg)")
     a = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
+    if a.visual and not shutil.which("ffmpeg"):
+        print("ffmpeg not found, skipping --visual", flush=True)
+        a.visual = False
 
     base = norm_channel(a.channel)
     os.makedirs(os.path.join(a.out, "thumbs"), exist_ok=True)
@@ -249,7 +263,9 @@ def main():
         th = v.get("thumbnail")
         if th:
             try:
-                urllib.request.urlretrieve(th, os.path.join(a.out, "thumbs", f"{i:02d}_{vid}.jpg"))
+                jpg = fetch(th)
+                if jpg:
+                    open(os.path.join(a.out, "thumbs", f"{i:02d}_{vid}.jpg"), "wb").write(jpg)
             except Exception:
                 pass
         print(f"   {i}/{len(sample_ids)} {vid}", flush=True)
@@ -332,7 +348,8 @@ def main():
     # Shorts-view alternatives public data can't see). Answer/12843009.
     since = (datetime.now() - timedelta(days=90)).strftime("%Y%m%d")
     activity = {f"{'2 long videos' if u['tab'] == 'videos' else '5 Shorts'} in last 90 days":
-                (full.get(u["id"], {}).get("upload_date") or "0") >= since for u in uploads if u["id"] in activity_ids}
+                (full[u["id"]]["upload_date"] >= since if full.get(u["id"], {}).get("upload_date") else "unknown")
+                for u in uploads if u["id"] in activity_ids}
 
     text_blob = " ".join(titles + descs + [meta.get("description") or ""]).lower()
     sensitive = {k: sorted(set(m.group(0) for m in re.finditer(p, text_blob)))[:8] for k, p in SENSITIVE.items()}
@@ -356,7 +373,7 @@ def main():
         "upload_activity_rule_2027": activity,
         "sensitive_topic_words": sensitive,
         "title_twins_newest_vs_older": title_split,
-        "thumbnail_sameness": thumbs or "skipped (pip install pillow)",
+        "thumbnail_sameness": thumbs or "skipped (pip install pillow>=9)",
         "text_tells": tells,
         "max_hashtags_in_a_description": max((full[v]["hashtags"] for v in full), default=0),
         "age_restricted_sampled": sum(1 for v in full.values() if (v.get("age_limit") or 0) >= 18),
@@ -386,19 +403,19 @@ def main():
         f"- Title near-twins, newest 10 vs older (per format): {title_split}",
         f"- Thumbnail sameness (perceptual hash, near-twin = at most 10 of 64 bits differ): "
         + (", ".join(f"{t}: mean {v['similarity_mean']}, near-twin share {v['near_twin_share']} [{flag(v['near_twin_share'], .3, .5)}], newest {v['newest']} vs older {v['older']}"
-                     for t, v in thumbs.items()) if thumbs else "skipped (pip install pillow)"),
+                     for t, v in thumbs.items()) if thumbs else "skipped (pip install pillow>=9)"),
         "  (one brand layout is normal; the signal is the same picture with only the text swapped)",
         f"- Text tells (look at these videos, not verdicts): {tells or 'none'}",
         f"- Most hashtags in one description: {signals['max_hashtags_in_a_description']} (YouTube ignores all hashtags past 60; long tag lists can read as spam)",
         f"- Age-restricted videos in sample: {signals['age_restricted_sampled']} · sampled uploads under 2 min apart: {same_minute_uploads}",
-        f"- Opening contact sheets (first 60 s, one frame per 5 s; still_share = share of seconds with almost no change): "
-        + (", ".join(f"{os.path.basename(v['sheet'])} still {v['still_share']}" for v in sheets.values()) if sheets else "not made (add --visual)"),
-        f"- Links/emails found (About + sampled descriptions): {len(contacts['links'])} links, {contacts['emails'] or 'no emails'}",
+        f"- Opening contact sheets (12 frames from the first 60 s; still_share = share of seconds with almost no change): "
+        + (", ".join(f"{os.path.basename(v['sheet'])} still {v['still_share']}" for v in sheets.values()) if sheets else "not made (needs --visual and ffmpeg)"),
+        f"- Links/emails found (About + sampled descriptions): {len(contacts['links'])} links, {len(contacts['emails'])} emails (for compare.py only; never put emails in the report)",
         "",
         "## Focus groups (YouTube's published review areas)",
     ]
     for k, g in groups.items():
-        lines.append(f"### {k}")
+        lines.append(f"### {'newest of each format' if k == 'newest' else k}")
         for u in g:
             d = f"~{u['duration']}s (est.)" if u.get("duration_estimated") else f"{u['duration']}s"
             lines.append(f"- [{u['tab']}] {u['title']} · {u['views']} views · {d} · https://youtu.be/{u['id']}")

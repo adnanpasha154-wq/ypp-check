@@ -30,7 +30,7 @@ It never flags a channel just for using AI or uploading often. It never suggests
 Requirements:
 - [Claude Code](https://claude.com/claude-code) (needs a paid Claude plan, Pro or higher, or an API key; the skill itself is free and open source)
 - Python 3.9+
-- `pip install yt-dlp pillow` (Pillow is optional: it powers the thumbnail check)
+- `pip install yt-dlp`, and optionally `pip install "pillow>=9"` (it powers the thumbnail check)
 - Optional: [ffmpeg](https://ffmpeg.org/download.html) for the `--visual` frame check
 
 Paste this repo's link into Claude Code and say **"install this skill"**. Or copy it yourself:
@@ -60,7 +60,7 @@ python skills/ypp-check/scripts/collect.py "https://www.youtube.com/@yourchannel
 python skills/ypp-check/scripts/compare.py ypp_report_old ypp_report --out compare.md
 ```
 
-Privacy: everything runs on your computer from public data. Nothing is uploaded and no account is logged in to.
+Privacy: The scripts run on your computer, read only public YouTube data, and never log in. Nothing is sent to us. Claude, which you are already using, reads the results to write the report.
 
 ## Credits
 The 0–100 scoring rubric and the report idea are adapted from [TubeLab's audit-channel-risk](https://github.com/TubeLabHQ/youtube-research-skills) (MIT, © 2026 TubeLab). ypp-check needs no paid data: it uses only public channel data. It adds YouTube's 6 reviewer focus areas, the warning and appeal timelines, and the checklist of things public data can't see. It does not score termination risk, which needs data on terminated channels.

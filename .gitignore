@@ -1,3 +1,6 @@
 ypp_report/
 __pycache__/
 *.pyc
+ypp_*/
+compare.md
+RESEARCH-*.md
