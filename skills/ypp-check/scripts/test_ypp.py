@@ -57,3 +57,9 @@ out = "\n".join(network(chan("A", "UCa", 0), {**chan("C", "UCc", 99_999_999), "u
                                               "channel": {"channel": "C", "description": "Cooking"}}))
 assert out.splitlines()[1].startswith("0 of 6"), out
 print("ok")
+
+# text tells: "rip" as a verb in a game title is not a death tell
+import re  # noqa: E402
+from collect import TELLS  # noqa: E402
+assert re.search(TELLS["shock_or_distress"], "r.i.p lucia") and not re.search(TELLS["shock_or_distress"], "this truck can rip atms out")
+print("tells ok")

@@ -35,6 +35,7 @@ TELLS = {
     "credits_or_permission": r"(credits? ?(to|:)|footage (from|by|:)|clips? (from|by|used)|used with permission|courtesy of|all rights (go|belong|reserved to)|no copyright infringement|copyright disclaimer|fair use|section 107)",
     "compilation_or_recap": r"\b(compilation|best moments|funniest moments|full movie|movie explained|recap|in \d+ minutes)\b",
     "dubbed_or_translated": r"\b(dubbed|hindi dub|translated|subtitled version)\b",
+    "shock_or_distress": r"\b(you won'?t believe|shocking|horrifying|disturbing|heartbreaking|gone wrong|tragic|r\.i\.p|abandoned|starving|begging for|in danger|died|dies)\b",
     "kids_audience": r"\b(nursery|rhymes?|for kids|kids songs?|toddlers?|baby songs?|bedtime stor(y|ies)|bal geet|cartoon for kids|children'?s stor(y|ies))\b",
 }
 URL_RE = re.compile(r"https?://[^\s)>\]\"']+")
@@ -222,14 +223,15 @@ def main():
 
     # Focus groups (YouTube's published list). Watch time is private: proxy = views x duration.
     by_views = sorted(uploads, key=lambda u: -u["views"])
-    newest = uploads[: a.sample]  # tabs list newest first
+    newest = sorted(uploads, key=lambda u: u["order"])[: a.sample]  # each tab lists newest first; mix long and Shorts
     by_wt = sorted(uploads, key=lambda u: -(u["views"] * (u["duration"] or 30)))
     groups = {"most_viewed": by_views[: a.sample], "newest": newest, "watch_time_proxy": by_wt[: a.sample]}
     sample_ids = []
-    for g in groups.values():
-        for u in g:
-            if u["id"] not in sample_ids:
-                sample_ids.append(u["id"])
+    # also open the 2nd newest long video and 5th newest Short: their dates answer YPP's activity rule
+    activity_ids = [u["id"] for u in uploads if (u["tab"], u["order"]) in (("videos", 1), ("shorts", 4))]
+    for u in [u for g in groups.values() for u in g] + [u for u in uploads if u["id"] in activity_ids]:
+        if u["id"] not in sample_ids:
+            sample_ids.append(u["id"])
 
     print(f"[2/4] Opening {len(sample_ids)} sampled videos (titles, descriptions, dates, thumbnails) ...", flush=True)
     full = {}
@@ -326,6 +328,11 @@ def main():
         last = dates[-1]
         recent = [d for d in dates if d >= last - timedelta(days=30)]
         cadence = {"sampled_uploads_last_30d_of_sample": len(recent), "newest_upload": last.strftime("%Y-%m-%d")}
+    # From 1 Feb 2027 a YPP channel counts as active with 2 long videos or 5 Shorts in 90 days (or the watch-hour /
+    # Shorts-view alternatives public data can't see). Answer/12843009.
+    since = (datetime.now() - timedelta(days=90)).strftime("%Y%m%d")
+    activity = {f"{'2 long videos' if u['tab'] == 'videos' else '5 Shorts'} in last 90 days":
+                (full.get(u["id"], {}).get("upload_date") or "0") >= since for u in uploads if u["id"] in activity_ids}
 
     text_blob = " ".join(titles + descs + [meta.get("description") or ""]).lower()
     sensitive = {k: sorted(set(m.group(0) for m in re.finditer(p, text_blob)))[:8] for k, p in SENSITIVE.items()}
@@ -346,6 +353,7 @@ def main():
         "openings_with_near_twin_share": open_twins if opens else None,
         "duration_variation_cv": dur_cv,
         "cadence": cadence,
+        "upload_activity_rule_2027": activity,
         "sensitive_topic_words": sensitive,
         "title_twins_newest_vs_older": title_split,
         "thumbnail_sameness": thumbs or "skipped (pip install pillow)",
@@ -373,6 +381,7 @@ def main():
         f"- Opening-words similarity (captions): {signals['opening_words_similarity_mean']} [{flag(signals['opening_words_similarity_mean'], .45, .6)}]",
         f"- Duration variation (CV, low = all the same length) by format: {dur_cv}",
         f"- Cadence: {cadence}",
+        f"- Upload activity (YPP activity rule from 1 Feb 2027; either one is enough, watch hours/Shorts views also count): {activity or 'too few uploads'}",
         f"- Sensitive-topic words found: {sensitive or 'none'}",
         f"- Title near-twins, newest 10 vs older (per format): {title_split}",
         f"- Thumbnail sameness (perceptual hash, near-twin = at most 10 of 64 bits differ): "

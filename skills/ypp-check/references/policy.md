@@ -1,11 +1,14 @@
 # YouTube channel monetization policy: what the check is based on
 
-Read on 6 Dec 2026. Policies change: open the live pages before quoting them, and quote the date you read them.
+Read on 6 Dec 2026, re-checked 8 Dec 2026 (no wording changes on the four main pages). Policies change: open the live pages before quoting them, and quote the date you read them.
 
 - Channel monetization policies: https://support.google.com/youtube/answer/1311392
 - Disclosing altered or synthetic (AI) content: https://support.google.com/youtube/answer/14328491
 - YouTube Partner Program overview and eligibility: https://support.google.com/youtube/answer/72851
 - Monetization is disabled for my channel: https://support.google.com/youtube/answer/1727191
+- YPP changes from 1 Feb 2027 (terms deadline, activity rule): https://support.google.com/youtube/answer/12843009
+- Policy change log (newest entries first): https://support.google.com/youtube/answer/10008196
+- Related, not monetization policy sections: advertiser-friendly guidelines https://support.google.com/youtube/answer/6162278 · spam and deceptive practices https://support.google.com/youtube/answer/2801973 · made for kids https://support.google.com/youtube/answer/9528076
 - YouTube Blog, 10 Aug 2026, YPP changes from 1 Feb 2027: https://blog.youtube/ (search "changes to the YouTube Partner Program")
 
 ## 1. Reviewers check monetizing channels too
@@ -73,3 +76,10 @@ Channels using AI-generated personas that present themselves as a human expert g
 - Today: 1,000 subscribers plus either 4,000 public watch hours in 12 months or 10M Shorts views in 90 days.
 - A rejected application can be appealed within 21 days, or you can reapply after 30 days (90 days after a repeat rejection).
 - From 1 Feb 2027, new applicants need 8,000 hours or 20M Shorts views (YouTube Blog, 10 Aug 2026). The change does not affect creators already in YPP.
+
+## 8. From 1 Feb 2027 (answer/12843009, read 8 Dec 2026)
+- Partners must "review and accept the updated terms in YouTube Studio by January 31, 2027" (modules: Watch Page, Shorts, Commerce Product). Missing the deadline stops earning from those features from 1 Feb 2027; the channel stays in YPP.
+- Activity rule: a channel counts as active with "1,000 qualified watch hours in the past 365 days, or 1 million qualified Shorts views in the last 90 days, or 2 long-form videos or 5 Shorts uploaded every 90 days". Channels below that get "an extended 90-day window" to recover. The collector checks the upload part (`upload_activity_rule_2027`); the watch-hour and views parts are private.
+
+## 9. Shorts originality and reach (not a monetization rule)
+Creator Insider, 16 Oct 2026 (YouTube's auto-captions, wording may be slightly off): "YouTube is updating the recommendation system to further prioritize original shorts and reduce the reach of channels, primarily aggregating or re-uploading other creators clips without significant changes", including "Vo descriptions of what's happening on screen, minor technical edits or template based bulk changes". Channels that shift to original content get their reach "reevaluated". Use this when a Shorts channel is built on other people's clips: it costs reach even before any monetization review.

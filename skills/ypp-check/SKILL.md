@@ -20,6 +20,8 @@ You are a careful pre-reviewer. You are not YouTube. A score here is an automate
 ## Step 2. Read the live policy, every run
 Open https://support.google.com/youtube/answer/1311392?hl=en (WebFetch, browser, or `curl`). List the sections that set a rule for what videos contain: generic or repetitive, reused, unsatisfying or off-putting, AI personas on sensitive topics, and any new one. Skip the sections about the review process or creator behaviour.
 
+Also open the change log https://support.google.com/youtube/answer/10008196?hl=en and note any entry newer than the date in `references/policy.md`.
+
 If the page won't open, use `references/policy.md` and say "policy as of Dec 2026, live page not reachable". Never quote policy from memory.
 
 ## Step 3. Collect public data
@@ -55,9 +57,11 @@ For **AI personas**, a video counts when an AI host is presented as a doctor, la
 
 How to use the numbers (they point you at videos; they never count on their own):
 - **Thumbnails with a near-twin:** counts toward generic or repetitive only when the picture itself repeats and only the words change. One brand layout with a different picture each time is normal. Open the `examples` ids before you say anything.
-- **Text tells:** "credits/permission" and "compilation or recap" send you to the reused content check; "dubbed" too (a translated copy of someone else's video is still reused). "Kids words" send you to the made-for-kids question in Step 8. Game names and generic words make false hits; check the video.
+- **Text tells:** "credits/permission" and "compilation or recap" send you to the reused content check; "dubbed" too (a translated copy of someone else's video is still reused). "Shock or distress" sends you to unsatisfying or off-putting (the clause creators named second most often in Nov 2026): look for the same disturbing theme repeated without a story, animals in danger, or fake deaths and disasters. "Kids words" send you to the made-for-kids question in Step 8. Game names and generic words make false hits; check the video.
 - **Hashtags and tags:** more than 60 hashtags and YouTube ignores all of them; long keyword lists in descriptions can read as spam under the Community Guidelines. Mention it as metadata cleanup, not as a monetization section.
 - **Newest 10 vs older:** use it for the improving-channel rule in Step 6.
+- **Upload activity (from 1 Feb 2027):** if neither "2 long videos" nor "5 Shorts in last 90 days" is true, add one line: the channel may count as inactive unless its watch hours or Shorts views meet the other route (see `references/policy.md` §8).
+- **Shorts built on other people's clips:** besides the reused content section, say that YouTube cut the reach of such Shorts channels in Oct 2026 (`references/policy.md` §9).
 
 ## Step 5. Note what shows real people behind the channel
 - A real presenter on camera.
@@ -90,7 +94,7 @@ If the user ran ypp-check before, find the old `ypp_<handle>_<date>` folder (ask
 
 ## Step 8. Ask what public data can't show
 Ask these as a short checklist and put the answers in the report:
-1. **Who has access:** YouTube Studio → Settings → Permissions. Remove old editors or managers, and anyone logged in to a demonetized or terminated channel.
+1. **Who has access, and linked channels:** YouTube Studio → Settings → Permissions. Remove old editors or managers, and anyone logged in to a demonetized or terminated channel. Do other channels share this AdSense account? In Nov 2026 creators most often blamed a shared AdSense account when a second channel lost monetization along with the first; public data can't see this link.
 2. **Licences:** do you have licences for footage, music and AI voice? (An AI voice needs a commercial plan. That is the tool's licence, not a YouTube rule.)
 3. **AI label:** are realistic AI people, places or events marked "AI use = Yes"? Cartoons, and AI-written scripts or thumbnails, don't need the label.
 4. **Proof:** do you keep project files, scripts and recordings as proof of making the videos?
@@ -120,6 +124,7 @@ In chat, reply with only the score, the biggest risk, and the file path.
 - "Scheduled for suspension" → 7 days to send a video appeal.
 - Suspended → appeal within 21 days, or reapply 90 days after.
 - Never open a new channel to get around enforcement.
+- Appeal video: creators who won in Nov 2026 showed how they make the videos (script, project files, recording, edit timeline) in a few minutes; fast rejections were common for generic or repetitive. This is what creators report, not a YouTube rule: say so.
 
 ## Never
 - Never promise monetization, or say "this will pass".
