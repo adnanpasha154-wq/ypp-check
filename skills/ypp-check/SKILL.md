@@ -3,8 +3,8 @@ name: ypp-check
 description: Check a YouTube channel (especially an AI or faceless channel) for demonetization risk before YouTube's reviewer does — a 0–100 risk score with proof videos and a fix list, checked against the live YouTube monetization policy and the six areas YouTube says reviewers focus on. Free, public data only (yt-dlp). Use when someone asks "will my channel get demonetized / monetized?", "is my AI channel safe?", "check my channel for inauthentic / repetitive / reused content", or pastes one or more channel links for a monetization review.
 license: MIT
 metadata:
-  version: "2.0"
-  requires: python 3.9+, yt-dlp, web access
+  version: "2.1"
+  requires: python 3.9+, yt-dlp, web access; optional Pillow (thumbnail sameness) and ffmpeg (--visual)
   credits: scoring rubric and report idea adapted from TubeLabHQ/youtube-research-skills audit-channel-risk (MIT)
 ---
 
@@ -24,20 +24,23 @@ If the page won't open, use `references/policy.md` and say "policy as of Dec 202
 
 ## Step 3. Collect public data
 ```bash
-python scripts/collect.py "<channel-url>" --out ypp_<handle>
+python scripts/collect.py "<channel-url>" --out ypp_<handle>_<yyyymmdd> --visual
 ```
-On Windows, set `PYTHONUTF8=1` first.
+On Windows, set `PYTHONUTF8=1` first. Drop `--visual` if ffmpeg is missing (`ffmpeg -version`). If Pillow is missing, `pip install pillow` once; without it the thumbnail check is skipped.
 
-The script takes 2–6 minutes. It collects:
+The script takes 3–8 minutes. It collects:
 - uploads (long videos and Shorts, newest first, with an `order` index)
 - a full read of YouTube's focus groups: most viewed, newest, and a watch-time proxy
 - titles, descriptions and caption openings
-- thumbnails in `thumbs/`
-- repetition numbers, in `summary.md` and `data.json`
+- thumbnails in `thumbs/`, and a picture-sameness hash of every upload's thumbnail
+- with `--visual`: one contact sheet per sampled video in `frames/` (12 frames from its first 60 s) and `still_share`, the share of seconds where the picture barely changes
+- repetition numbers, in `summary.md` and `data.json`: titles, descriptions, openings, thumbnails, each with newest 10 vs older; text tells (credits/permission lines, compilation or recap words, dubbed, kids words); most hashtags in one description; links and emails
 
 If captions are slow or blocked, add `--no-captions`. If yt-dlp fails, run `pip install -U yt-dlp` and retry once.
 
 For 3–5 videos (newest plus most viewed), read the full caption file in `captions/` (prefer `*-orig.vtt`) so you can judge scripts, not only titles.
+
+Look at every contact sheet in `frames/`. They show what the reviewer sees, which titles can't: whose footage it is (trailers, TV, film, other creators' watermarks, TikTok/Instagram logos), whether it is still images with a voice (image slideshow), stock clips only, or a real presenter. A `still_share` above 0.6 means mostly still pictures; confirm on the sheet before you call it a slideshow (a calm talking head is also still).
 
 ## Step 4. Check each policy section
 Judge with titles, descriptions, thumbnails and the scripts you read. Look at the thumbnails of every video you cite.
@@ -49,6 +52,12 @@ For **generic or repetitive**, a video counts when either of these is true:
 For **reused content**, a video counts when most of its picture or sound is someone else's (trailers, other creators' clips, movie or TV footage, read-out articles) and the creator's added commentary, analysis or edit is thin. Permission from the owner does not change this (the policy says so).
 
 For **AI personas**, a video counts when an AI host is presented as a doctor, lawyer, or finance or politics expert giving advice.
+
+How to use the numbers (they point you at videos; they never count on their own):
+- **Thumbnails with a near-twin:** counts toward generic or repetitive only when the picture itself repeats and only the words change. One brand layout with a different picture each time is normal. Open the `examples` ids before you say anything.
+- **Text tells:** "credits/permission" and "compilation or recap" send you to the reused content check; "dubbed" too (a translated copy of someone else's video is still reused). "Kids words" send you to the made-for-kids question in Step 8. Game names and generic words make false hits; check the video.
+- **Hashtags and tags:** more than 60 hashtags and YouTube ignores all of them; long keyword lists in descriptions can read as spam under the Community Guidelines. Mention it as metadata cleanup, not as a monetization section.
+- **Newest 10 vs older:** use it for the improving-channel rule in Step 6.
 
 ## Step 5. Note what shows real people behind the channel
 - A real presenter on camera.
@@ -70,7 +79,14 @@ Look for shared signals between the channels:
 - the same description block
 - uploads on the same days or minutes apart
 
-If you find any, say they may be read as one network. YouTube's policy says enforcement can apply to "all or any of your accounts". Score each channel on its own, and never add their scores together.
+Run each channel through Step 3, then:
+```bash
+python scripts/compare.py ypp_<a>_<date> ypp_<b>_<date> [more] --out compare.md
+```
+It reports near-identical thumbnails, shared description lines, shared links or emails, the same title template, uploads within 10 minutes, and alike About sections. Two or more shared signals: say they may be read as one network. YouTube's policy says enforcement can apply to "all or any of your accounts". Score each channel on its own, and never add their scores together.
+
+## Step 7b. Re-check (progress over time)
+If the user ran ypp-check before, find the old `ypp_<handle>_<date>` folder (ask for it) and run `compare.py old new`. Put the before/after table in the report under "Since your last check". Only new uploads move the numbers, and a reviewer looks at the newest videos first, so a falling trend in the newest 10 is the progress to show.
 
 ## Step 8. Ask what public data can't show
 Ask these as a short checklist and put the answers in the report:
@@ -78,9 +94,13 @@ Ask these as a short checklist and put the answers in the report:
 2. **Licences:** do you have licences for footage, music and AI voice? (An AI voice needs a commercial plan. That is the tool's licence, not a YouTube rule.)
 3. **AI label:** are realistic AI people, places or events marked "AI use = Yes"? Cartoons, and AI-written scripts or thumbnails, don't need the label.
 4. **Proof:** do you keep project files, scripts and recordings as proof of making the videos?
+5. **Strikes and claims:** YouTube Studio → Channel → Status and features (or Settings → Channel → Feature eligibility). Any Community Guidelines or copyright strike? Many Content ID claims on the same kind of footage are also a reused-content warning sign, even when the claim itself only shares revenue.
+6. **Made for kids:** if the videos look aimed at children (text tell or contact sheets), which audience setting is used? Made-for-kids videos lose personalised ads and comments, and YouTube's kids quality principles can limit monetization of low-quality kids content (check the live page before quoting it).
 
 ## Step 9. Report
 Fill `references/report-template.html` and save it as `ypp-report-<handle>.html`. Change nothing in the `<style>` block. Open the file for the user.
+
+Write the whole page in the user's language: Hindi, Hinglish (Roman Hindi) or English, whichever they wrote in. Keep policy quotes in English (that is the wording YouTube enforces) and add a one-line translation under each. Plain words: a 14-year-old creator on a phone should understand every sentence.
 
 The page has:
 - the score gauge and the biggest risk in one sentence with numbers
@@ -89,6 +109,8 @@ The page has:
 - what the channel already does well
 - up to 4 actions, biggest first
 - the "if you get a warning" box
+- "Since your last check" (only after a re-check)
+- "How this was checked": the counts collected, what was looked at by eye, and that nothing was uploaded or logged in to
 
 In chat, reply with only the score, the biggest risk, and the file path.
 

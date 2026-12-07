@@ -19,7 +19,10 @@ A one-page report (HTML) with:
 - **What your channel already does well,** and the 4 things to fix first.
 - **A checklist public data can't see:** channel access, licences, the AI label, and proof files.
 - **What to do if you get a warning:** 7 days to appeal a "scheduled for suspension" notice, then 21 / 90 days after a suspension.
-- **Several channels at once:** it flags channels that look like one network (shared template, voice or description, same-minute uploads). That is how one bad channel can take the others down.
+- **Several channels at once:** it flags channels that look like one network (near-identical thumbnails, shared description lines, links or emails, the same title template, uploads minutes apart). That is how one bad channel can take the others down.
+- **It looks at the videos, not just the titles:** every upload's thumbnail is compared by picture (catches "same image, only the text changed"), and with `--visual` Claude sees 12 frames from the first minute of each sampled video, so it can tell your own visuals from trailers, TV clips, stock footage or a still-image slideshow.
+- **Re-check later and see progress:** run it again after you change your videos; the report shows a before/after table, and whether your newest 10 videos are better than the older ones.
+- **In your language:** the report is written in the language you ask in, including Hindi and Hinglish.
 
 It never flags a channel just for using AI or uploading often. It never suggests ways to hide from detection; every fix changes the videos or shows who makes them.
 
@@ -27,7 +30,8 @@ It never flags a channel just for using AI or uploading often. It never suggests
 Requirements:
 - [Claude Code](https://claude.com/claude-code) (needs a paid Claude plan, Pro or higher, or an API key; the skill itself is free and open source)
 - Python 3.9+
-- `pip install yt-dlp`
+- `pip install yt-dlp pillow` (Pillow is optional: it powers the thumbnail check)
+- Optional: [ffmpeg](https://ffmpeg.org/download.html) for the `--visual` frame check
 
 Paste this repo's link into Claude Code and say **"install this skill"**. Or copy it yourself:
 
@@ -51,8 +55,12 @@ The run takes a few minutes and uses only public data; it never logs in to your 
 You can also run the collector on its own:
 
 ```bash
-python skills/ypp-check/scripts/collect.py "https://www.youtube.com/@yourchannel" --out ypp_report
+python skills/ypp-check/scripts/collect.py "https://www.youtube.com/@yourchannel" --out ypp_report --visual
+# several channels, or the same channel before/after:
+python skills/ypp-check/scripts/compare.py ypp_report_old ypp_report --out compare.md
 ```
+
+Privacy: everything runs on your computer from public data. Nothing is uploaded and no account is logged in to.
 
 ## Credits
 The 0–100 scoring rubric and the report idea are adapted from [TubeLab's audit-channel-risk](https://github.com/TubeLabHQ/youtube-research-skills) (MIT, © 2026 TubeLab). ypp-check needs no paid data: it uses only public channel data. It adds YouTube's 6 reviewer focus areas, the warning and appeal timelines, and the checklist of things public data can't see. It does not score termination risk, which needs data on terminated channels.
