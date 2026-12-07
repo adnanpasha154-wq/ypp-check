@@ -5,6 +5,7 @@ Read on 6 Dec 2026. Policies change: open the live pages before quoting them, an
 - Channel monetization policies: https://support.google.com/youtube/answer/1311392
 - Disclosing altered or synthetic (AI) content: https://support.google.com/youtube/answer/14328491
 - YouTube Partner Program overview and eligibility: https://support.google.com/youtube/answer/72851
+- Monetization is disabled for my channel: https://support.google.com/youtube/answer/1727191
 - YouTube Blog, 10 Aug 2026, YPP changes from 1 Feb 2027: https://blog.youtube/ (search "changes to the YouTube Partner Program")
 
 ## 1. Reviewers check monetizing channels too
@@ -63,7 +64,10 @@ Channels using AI-generated personas that present themselves as a human expert g
 ## 6. Enforcement
 "Violation of our YouTube channel monetization policies may result in monetization being suspended or permanently disabled on all or any of your accounts."
 
-For appeal and reapply steps, read the live page "Monetization is disabled for my channel" (linked from the policy page). Do not quote day counts from memory.
+"Monetization is disabled for my channel" (https://support.google.com/youtube/answer/1727191):
+- Suspended from YPP: "You can appeal this decision within 21 days or re-apply to the program 90 days after suspension."
+- "Scheduled for suspension" notice: "we'll give you 7 days to submit your video appeal"; the team responds within 14 days. If that appeal is rejected, the suspension can't be appealed, but you can re-apply 90 days after the suspension date.
+- Check status: YouTube Studio → Earn.
 
 ## 7. Entry thresholds (for creators still applying)
 - Today: 1,000 subscribers plus either 4,000 public watch hours in 12 months or 10M Shorts views in 90 days.
