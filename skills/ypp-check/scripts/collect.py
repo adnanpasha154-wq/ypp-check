@@ -136,7 +136,8 @@ def main():
             meta = {k: d.get(k) for k in ("channel", "channel_id", "channel_url", "description", "channel_follower_count", "tags")}
         for e in d.get("entries") or []:
             if e and e.get("id"):
-                uploads.append({"id": e["id"], "tab": tab, "title": e.get("title") or "",
+                uploads.append({"id": e["id"], "tab": tab, "order": sum(1 for u in uploads if u["tab"] == tab),
+                                "title": e.get("title") or "",
                                 "views": e.get("view_count") or 0, "duration": e.get("duration") or 0})
     if not uploads:
         sys.exit("No public uploads found. Check the channel link (use the @handle or /channel/UC... URL).")

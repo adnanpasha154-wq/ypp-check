@@ -11,26 +11,17 @@ This skill reads your channel's public data the way YouTube says its reviewers l
 
 > Not affiliated with YouTube. No guarantee of monetization. It flags risks early; it does not decide anything.
 
-## What it checks
-YouTube says reviewers may focus on six areas. The skill samples all six:
-1. Main theme
-2. Most viewed videos
-3. Newest videos
-4. Biggest share of watch time (a proxy from public views × length, or paste your Studio numbers)
-5. Titles, thumbnails and descriptions
-6. The About section
+## What you get
+A one-page report (HTML) with:
+- **A demonetization risk score from 0 to 100,** where the worst policy problem sets the score. Under 30 is low, 30–59 medium, 60+ high.
+- **The 6 areas YouTube says its reviewers focus on:** main theme, most viewed videos, newest videos, biggest watch time, titles/thumbnails/descriptions, and the About section.
+- **Every policy section checked against the live YouTube policy page:** generic or repetitive, reused, off-putting, and AI personas on sensitive topics. Each failed section shows up to 3 proof videos, the exact policy line, and the fix.
+- **What your channel already does well,** and the 4 things to fix first.
+- **A checklist public data can't see:** channel access, licences, the AI label, and proof files.
+- **What to do if you get a warning:** 7 days to appeal a "scheduled for suspension" notice, then 21 / 90 days after a suspension.
+- **Several channels at once:** it flags channels that look like one network (shared template, voice or description, same-minute uploads). That is how one bad channel can take the others down.
 
-It measures:
-- repeated title patterns
-- near-identical descriptions
-- the same opening words in every video (from the captions)
-- same-length videos
-- sensitive-topic words
-
-Claude then looks at your thumbnails, reads the evidence against YouTube's published policy text, and writes a report:
-- ✅ looks fine, ⚠️ watch, or ❌ high risk for each area
-- the titles and links behind every flag
-- a fix list in order
+It never flags a channel just for using AI or uploading often. It never suggests ways to hide from detection; every fix changes the videos or shows who makes them.
 
 ## Install
 Requirements:
@@ -62,6 +53,9 @@ You can also run the collector on its own:
 ```bash
 python skills/ypp-check/scripts/collect.py "https://www.youtube.com/@yourchannel" --out ypp_report
 ```
+
+## Credits
+The 0–100 scoring rubric and the report idea are adapted from [TubeLab's audit-channel-risk](https://github.com/TubeLabHQ/youtube-research-skills) (MIT, © 2026 TubeLab). ypp-check needs no paid data: it uses only public channel data. It adds YouTube's 6 reviewer focus areas, the warning and appeal timelines, and the checklist of things public data can't see. It does not score termination risk, which needs data on terminated channels.
 
 ## Sources
 - YouTube channel monetization policies: https://support.google.com/youtube/answer/1311392
